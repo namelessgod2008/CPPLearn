@@ -22,11 +22,14 @@ int main() {
         graph[var1].push_back(var2);
     }
 
-    for (int start = 1; start <= vertexSum; start++) {
-        vector<bool> visited(vertexSum + 1, false);
+    vector<int> seen(vertexSum + 1, 0);
+    int round = 0;
+
+    for (int start = 1; start <= vertexSum; ++start) {
+        ++round;
         queue<int> queue;
         queue.push(start);
-        visited[start] = true;
+        seen[start] = round;
         int maxVertex = start;
 
         while (!queue.empty()) {
@@ -38,10 +41,14 @@ int main() {
             }
 
             for (int val : graph[currentVertex]) {
-                if (!visited[val]) {
+                if (seen[val] != round) {
                     queue.push(val);
-                    visited[val] = true;
+                    seen[val] = round;
                 }
+            }
+
+            if (maxVertex == vertexSum) {
+                break;
             }
         }
         maxVertexSum.push_back(maxVertex);
