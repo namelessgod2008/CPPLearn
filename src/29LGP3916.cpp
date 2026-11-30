@@ -14,7 +14,7 @@ int main() {
 
     vector<vector<int>> graph(vertexSum + 1);
 
-    vector<int> maxVertexSum;
+    vector<int> maxVertexSum(vertexSum + 1, 0);
 
     for (int i = 0; i < sideSum; i++) {
         int var1, var2;
@@ -25,7 +25,10 @@ int main() {
     vector<int> seen(vertexSum + 1, 0);
     int round = 0;
 
-    for (int start = 1; start <= vertexSum; ++start) {
+    for (int start = vertexSum; start >= 1; --start) {
+        if (maxVertexSum[start] != 0) {
+            continue;
+        }
         ++round;
         queue<int> queue;
         queue.push(start);
@@ -40,10 +43,17 @@ int main() {
                 maxVertex = currentVertex;
             }
 
-            for (int val : graph[currentVertex]) {
-                if (seen[val] != round) {
-                    queue.push(val);
-                    seen[val] = round;
+            if (maxVertexSum[currentVertex] != 0) {
+                if (maxVertexSum[currentVertex] > maxVertex) {
+                    maxVertex = maxVertexSum[currentVertex];
+                }
+            }
+            else {
+                for (int val : graph[currentVertex]) {
+                    if (seen[val] != round) {
+                        queue.push(val);
+                        seen[val] = round;
+                    }
                 }
             }
 
@@ -51,11 +61,11 @@ int main() {
                 break;
             }
         }
-        maxVertexSum.push_back(maxVertex);
+        maxVertexSum[start] = maxVertex;
     }
 
-    for (int i = 0; i < vertexSum; i++) {
-        if (i < vertexSum - 1) {
+    for (int i = 1; i <= vertexSum; i++) {
+        if (i < vertexSum) {
             cout << maxVertexSum[i] << " ";
         }
         else {
